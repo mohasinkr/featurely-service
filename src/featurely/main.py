@@ -8,4 +8,5 @@ app = FastAPI()
 def health_check():
     return "Healthy"
 
+
 app.include_router(v1Router)

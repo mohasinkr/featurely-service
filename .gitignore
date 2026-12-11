@@ -8,3 +8,11 @@ wheels/
 
 # Virtual environments
 .venv
+
+# Environment files (secrets) — never commit
+.env
+*.db
+
+# Local planning docs
+plans/
+
