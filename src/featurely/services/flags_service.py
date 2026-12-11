@@ -10,15 +10,13 @@ class FlagsService:
     async def get_flags(self):
 
         async with self.db_session:
-            if self.db_session:
-                flag_repo = FlagsRepository(self.db_session)
-                flag_data = await flag_repo.read_all_flags()
-                return flag_data
-
-            return []
+            assert self.db_session is not None
+            flag_repo = FlagsRepository(self.db_session)
+            flag_data = await flag_repo.read_all_flags()
+            return flag_data
 
     async def insert_flags(self):
 
         async with self.db_session:
-            if self.db_session:
-                flag_repo = FlagsRepository(self.db_session)
+            assert self.db_session is not None
+            flag_repo = FlagsRepository(self.db_session)

@@ -13,6 +13,6 @@ flags_router = APIRouter(prefix="/flags", tags=["Flags"])
 async def get_flags():
 
     async with UnitOfWork() as uow:
-        if uow.session:
-            flags_service = FlagsService(uow.session)
-            return await flags_service.get_flags()
+        assert uow.session is not None
+        flags_service = FlagsService(uow.session)
+        return await flags_service.get_flags()
