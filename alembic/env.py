@@ -4,6 +4,7 @@ from sqlalchemy import engine_from_config
 from sqlalchemy import pool
 
 from alembic import context
+from alembic.ddl.sqlite import SQLiteImpl
 
 import featurely.models.flag  # noqa: F401  # register Flag in Base.metadata
 from featurely.config.database import Base
@@ -25,11 +26,25 @@ if config.config_file_name is not None:
 target_metadata = Base.metadata
 
 
+_ASYNC_TO_SYNC_DRIVERS = (
+    ("sqlite+aiosqlite", "sqlite"),
+    ("cloudflare_d1+async", "cloudflare_d1"),
+)
+
+
+class _CloudflareD1Impl(SQLiteImpl):
+    # D1 is SQLite-compatible, so its migrations reuse SQLiteImpl's
+    # DDL behaviour under the dialect's own registered name.
+    __dialect__ = "cloudflare_d1"
+
+
 def _sync_database_url(url: str) -> str:
     # Migrations below use a sync engine, while the app's DATABASE_URL
-    # names the async driver (+aiosqlite). Strip the async driver so
-    # migrations use the sync sqlite3 DBAPI against the same database.
-    return url.replace("+aiosqlite", "", 1)
+    # names an async driver. Map it to the sync driver for the same
+    # database (sqlite file, or D1 via its REST API).
+    for async_driver, sync_driver in _ASYNC_TO_SYNC_DRIVERS:
+        url = url.replace(async_driver, sync_driver, 1)
+    return url
 
 
 # Single source of truth for the DB location is app settings (env var

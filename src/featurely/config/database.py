@@ -16,13 +16,21 @@ class Base(DeclarativeBase):
 def get_engine():
     global _engine
     if _engine is None:
-        _engine = create_async_engine(
-            get_settings().DATABASE_URL,
-            pool_pre_ping=True,
-            pool_recycle=1800,
-            pool_size=10,
-            max_overflow=5,
-        )
+        url = get_settings().DATABASE_URL
+        if url.startswith("cloudflare_d1"):
+            # D1 is reached over its REST API (HTTP connections, no
+            # pooling). It also has no transactions: each statement
+            # auto-commits, so UnitOfWork commit/rollback are no-ops
+            # at the database level.
+            _engine = create_async_engine(url)
+        else:
+            _engine = create_async_engine(
+                url,
+                pool_pre_ping=True,
+                pool_recycle=1800,
+                pool_size=10,
+                max_overflow=5,
+            )
     return _engine
 
 

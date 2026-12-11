@@ -13,6 +13,7 @@ dependencies = [
     "fastapi[standard]>=0.142.2",
     "pydantic>=2.13.5",
     "pydantic-settings>=2.15.0",
+    "sqlalchemy-cloudflare-d1[async]>=0.4.1",
     "sqlalchemy[asyncio]>=2.1.2",
 ]
 
