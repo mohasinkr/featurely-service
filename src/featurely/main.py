@@ -1,6 +1,7 @@
-from featurely.api import v1Router
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+
+from featurely.api.v1 import v1Router
 
 app = FastAPI()
 

@@ -1,22 +1,16 @@
-from sqlalchemy.ext.asyncio import AsyncSession
+
 from featurely.repositories.flags_repository import FlagsRepository
-from featurely.repositories.uow import UnitOfWork
+from featurely.schemas.flags import FlagCreate
 
 
 class FlagsService:
-    def __init__(self, db_session: AsyncSession):
-        self.db_session = db_session
+    def __init__(self, flag_repo: FlagsRepository):
+        self.flag_repo = flag_repo
 
     async def get_flags(self):
-
-        async with self.db_session:
-            assert self.db_session is not None
-            flag_repo = FlagsRepository(self.db_session)
-            flag_data = await flag_repo.read_all_flags()
+            flag_data = await self.flag_repo.read_all_flags()
             return flag_data
 
-    async def insert_flags(self):
-
-        async with self.db_session:
-            assert self.db_session is not None
-            flag_repo = FlagsRepository(self.db_session)
+    async def create_flag(self, payload: FlagCreate):
+            create_flag = await self.flag_repo.create_flag(payload)
+            return create_flag

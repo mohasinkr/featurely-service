@@ -1,12 +1,15 @@
-from featurely.mixins.timestamp import TimestampMixin
+from featurely.schemas.base import BaseSchema
+from typing import Literal
 from uuid import UUID
-from typing import Literal, Any
-from pydantic import BaseModel, Field, JsonValue, model_validator
+
+from pydantic import Field, JsonValue, model_validator
+
+from featurely.mixins.timestamp import TimestampMixin
 
 FlagType = Literal["boolean", "string", "number", "json"]
 
 
-class FlagBase(BaseModel):
+class FlagBase(BaseSchema):
     name: str = Field(
         description="Stores the name of the flag",
         max_length=255,
@@ -18,7 +21,7 @@ class FlagBase(BaseModel):
     enabled: bool = Field(
         description="Stores the enabled status of the flag",
     )
-    type: FlagType = Field(
+    flag_type: FlagType = Field(
         default="boolean",
         description="Stores the type of the flag",
     )
@@ -31,21 +34,36 @@ class FlagBase(BaseModel):
 
     @model_validator(mode="after")
     def validate_flag_type(self):
-        if self.type == "boolean":
+        if self.flag_type == "boolean":
             if not isinstance(self.value, bool):
                 raise ValueError("Value must be a boolean")
-        if self.type == "string":
+        if self.flag_type == "string":
             if not isinstance(self.value, str):
                 raise ValueError("Value must be a string")
-        if self.type == "number":
+        if self.flag_type == "number":
             if not isinstance(self.value, (int, float)):
                 raise ValueError("Value must be a number")
-        if self.type == "json":
+        if self.flag_type == "json":
             pass
+
+        return self
 
 
 class FlagCreate(FlagBase):
-    pass
+    model_config = {
+        "json_schema_extra": {
+            "examples": [
+                {
+                    "name": "dark_mode",
+                    "description": "A very nice feature flag",
+                    "flag_type": "boolean",
+                    "default_value": True,
+                    "value": False,
+                    "enabled": True,
+                }
+            ]
+        }
+    }
 
 
 class FlagResponse(FlagBase, TimestampMixin):
@@ -54,7 +72,7 @@ class FlagResponse(FlagBase, TimestampMixin):
     )
 
 
-class FlagUpdate(BaseModel):
+class FlagUpdate(BaseSchema):
     name: str | None = Field(
         default=None,
         min_length=1,
@@ -69,7 +87,7 @@ class FlagUpdate(BaseModel):
         default=None,
         description="Whether the flag is enabled",
     )
-    type: FlagType | None = Field(
+    flag_type: FlagType | None = Field(
         default=None,
         description="Type of the flag",
     )

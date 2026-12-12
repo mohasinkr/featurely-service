@@ -1,9 +1,9 @@
-from sqlalchemy.orm import DeclarativeBase
-from fastapi import Depends
-from typing import Annotated
+
+from sqlalchemy.ext.asyncio import AsyncEngine, async_sessionmaker, create_async_engine
 from sqlalchemy.ext.asyncio.session import AsyncSession
+from sqlalchemy.orm import DeclarativeBase
+
 from featurely.config.settings import get_settings
-from sqlalchemy.ext.asyncio import create_async_engine, async_sessionmaker, AsyncEngine
 
 _engine: AsyncEngine | None = None
 _session_factory: async_sessionmaker[AsyncSession] | None = None
@@ -51,5 +51,3 @@ async def get_db_session():
     async with session_factory() as session:
         yield session
 
-
-DbSession = Annotated[AsyncSession, Depends(get_db_session)]
